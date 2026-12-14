@@ -1,6 +1,8 @@
 package io.github.alpaca233114514.iridium
 
 import android.graphics.*
+import androidx.core.graphics.withTranslation
+import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
 
 // 灯丝使用独立的单线轮廓。 Each cathode follows one continuous wire.
@@ -54,26 +56,25 @@ object Nixie {
         val digits = two(glow.number) + if (decimals == null) "" else ".$decimals"
         val units = digits.length * 100f - if (decimals == null) 0f else 60f
         val scale = minOf(width / units, height / 164f)
-        canvas.save()
-        canvas.translate((width - scale * units) / 2, (height - 164 * scale) / 2)
-        canvas.scale(scale, scale)
-        for (digit in digits) {
-            if (digit == '.') {
-                val p = Paint(Paint.ANTI_ALIAS_FLAG)
-                p.shader = RadialGradient(20f,105f,25f,0xFFFFAD28.toInt(),0x00FF6600,Shader.TileMode.CLAMP)
-                p.alpha = (255 * glow.power).roundToInt()
-                canvas.drawCircle(20f,105f,25f,p)
-                p.shader = null
-                p.color = 0xFFFFE9A5.toInt()
-                p.alpha = (255 * glow.power).roundToInt()
-                canvas.drawCircle(20f,105f,7f,p)
-                canvas.translate(40f,0f)
-                continue
+        canvas.withTranslation((width - scale * units) / 2, (height - 164 * scale) / 2) {
+            canvas.scale(scale, scale)
+            for (digit in digits) {
+                if (digit == '.') {
+                    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+                    p.shader = RadialGradient(20f,105f,25f,0xFFFFAD28.toInt(),0x00FF6600,Shader.TileMode.CLAMP)
+                    p.alpha = (255 * glow.power).roundToInt()
+                    canvas.drawCircle(20f,105f,25f,p)
+                    p.shader = null
+                    p.color = 0xFFFFE9A5.toInt()
+                    p.alpha = (255 * glow.power).roundToInt()
+                    canvas.drawCircle(20f,105f,7f,p)
+                    canvas.translate(40f,0f)
+                    continue
+                }
+                tube(canvas, digit.digitToInt(), glow.power)
+                canvas.translate(100f, 0f)
             }
-            tube(canvas, digit.digitToInt(), glow.power)
-            canvas.translate(100f, 0f)
         }
-        canvas.restore()
     }
 
     private fun tube(c: Canvas, digit: Int, power: Float) {
@@ -97,32 +98,31 @@ object Nixie {
         p.shader = gradient(9f, 91f, 0xff32373b.toInt(), 0xff101214.toInt(),
             0xff050607.toInt(), 0xff101214.toInt(), 0xff23272c.toInt())
         c.drawPath(glass, p)
-        c.save()
-        c.clipPath(glass)
-        p.shader = null
-        p.color = 0xff454344.toInt()
-        for (x in listOf(17f,83f)) {
-            c.drawRect(x, 25f, x+1.2f,135f,p)
-            for (y in listOf(35f,66f,98f,120f)) c.drawCircle(x+.6f,y,1.6f,p)
+        c.withClip(glass) {
+            p.shader = null
+            p.color = 0xff454344.toInt()
+            for (x in listOf(17f,83f)) {
+                c.drawRect(x, 25f, x+1.2f,135f,p)
+                for (y in listOf(35f,66f,98f,120f)) c.drawCircle(x+.6f,y,1.6f,p)
+            }
+            for (wire in wires) stroke(wire, 0x324C4642, 1.2f)
+            p.style = Paint.Style.FILL
+            p.shader = RadialGradient(50f, 73f, 69f, 0x55ff8409, 0x00ff3900, Shader.TileMode.CLAMP)
+            p.alpha = (255 * power).roundToInt()
+            c.drawRect(0f,0f,100f,140f,p)
+            val cathode = wires[digit]
+            stroke(cathode, 0x0FFF3300, 26f, power)
+            stroke(cathode, 0x24FF3300, 17f, power)
+            stroke(cathode, 0x4AFF4400, 10f, power)
+            stroke(cathode, 0xA0FF7600, 6f, power)
+            stroke(cathode, 0xFFFFA820, 3.6f, power)
+            stroke(cathode, 0xFFFFEDA8, 2.1f, power)
+            stroke(mesh, 0x50434443, .52f)
+            p.style = Paint.Style.FILL
+            p.color = Color.WHITE
+            p.shader = gradient(9f,91f,0x09ffffff,0x28f1ffff,0x00ffffff,0,0,0,0x0effffff,0)
+            c.drawPath(glass,p)
         }
-        for (wire in wires) stroke(wire, 0x324C4642, 1.2f)
-        p.style = Paint.Style.FILL
-        p.shader = RadialGradient(50f, 73f, 69f, 0x55ff8409, 0x00ff3900, Shader.TileMode.CLAMP)
-        p.alpha = (255 * power).roundToInt()
-        c.drawRect(0f,0f,100f,140f,p)
-        val cathode = wires[digit]
-        stroke(cathode, 0x0FFF3300, 26f, power)
-        stroke(cathode, 0x24FF3300, 17f, power)
-        stroke(cathode, 0x4AFF4400, 10f, power)
-        stroke(cathode, 0xA0FF7600, 6f, power)
-        stroke(cathode, 0xFFFFA820, 3.6f, power)
-        stroke(cathode, 0xFFFFEDA8, 2.1f, power)
-        stroke(mesh, 0x50434443, .52f)
-        p.style = Paint.Style.FILL
-        p.color = Color.WHITE
-        p.shader = gradient(9f,91f,0x09ffffff,0x28f1ffff,0x00ffffff,0,0,0,0x0effffff,0)
-        c.drawPath(glass,p)
-        c.restore()
         stroke(glass, 0x60768996, .85f)
         stroke(Path().apply { moveTo(15f, 55f); lineTo(15f, 39f); quadTo(16f, 13f, 44f, 11f) },0x50e6f3ff,1.9f)
         stroke(Path().apply { moveTo(87f, 69f); lineTo(87f, 108f) },0x34f1ffff,1f)

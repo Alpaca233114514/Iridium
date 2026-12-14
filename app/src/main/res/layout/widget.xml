@@ -2,7 +2,7 @@
     android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_back" android:orientation="vertical" android:gravity="center">
     <ImageView android:id="@+id/face" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:scaleType="fitCenter"/>
+        android:layout_weight="1" android:scaleType="fitCenter" android:contentDescription="@string/open_iridium"/>
     <Chronometer android:id="@+id/counter" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:textColor="#F3F6FA" android:fontFamily="monospace" android:textSize="19sp"
         android:paddingBottom="10dp" android:visibility="gone"/>

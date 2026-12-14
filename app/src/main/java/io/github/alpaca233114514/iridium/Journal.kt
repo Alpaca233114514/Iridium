@@ -1,6 +1,7 @@
 package io.github.alpaca233114514.iridium
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -18,7 +19,7 @@ data class Entry(
     val body: String = "",
     val yearly: Boolean = false,
     val id: String = UUID.randomUUID().toString()
-) {
+) : java.io.Serializable {
     fun locked(today: LocalDate) = kind == Kind.LETTER && today < day
     fun occurrence(today: LocalDate): LocalDate {
         if (!yearly || day >= today) return day
@@ -66,10 +67,10 @@ data class Book(val profile: Profile, val entries: List<Entry> = emptyList()) {
 class Journal(context: Context) {
     private val prefs = context.getSharedPreferences("iridium", Context.MODE_PRIVATE)
     fun read() = prefs.getString("book", null)?.let(Book::decode)
-    fun save(book: Book) = prefs.edit().putString("book", book.encode()).apply()
+    fun save(book: Book) = prefs.edit { putString("book", book.encode()) }
     fun played(life: Life) = prefs.getBoolean(life.birthdayKey, false)
     fun finish(life: Life) {
-        if (life.birthday) prefs.edit().putBoolean(life.birthdayKey, true).apply()
+        if (life.birthday) prefs.edit { putBoolean(life.birthdayKey, true) }
     }
     fun merge(raw: String, now: Instant): Book {
         val imported = Book.decode(raw)

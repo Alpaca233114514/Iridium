@@ -97,6 +97,7 @@ fun Iridium(clock: Clock) {
                     var done by remember(life.birthdayKey, life.birthday) { mutableStateOf(journal.played(life)) }
                     val real = life.shouldCelebrate(done)
                     BackHandler(tab != 0 && !real && !preview) { tab = 0 }
+                    val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
                     if (real || preview) {
                         val age = if (real || life.birthday) life.age else life.age + 1
                         BackHandler { if (!real) preview = false }
@@ -105,7 +106,7 @@ fun Iridium(clock: Clock) {
                                 if (real) {
                                     journal.finish(life)
                                     done = true
-                                    tab = 0
+                                    refreshWidgets(context)
                                 }
                                 preview = false
                             }
@@ -114,7 +115,7 @@ fun Iridium(clock: Clock) {
                         Column(Modifier.widthIn(max = 560.dp).fillMaxSize()) {
                             if (tab != 0) Masthead(life.local)
                             Box(Modifier.weight(1f)) {
-                                key(tab) {
+                                pages.SaveableStateProvider(tab) {
                                     when (tab) {
                                         0 -> Home(life) { tab = it }
                                         1 -> Remaining(life) { tab = 4 }

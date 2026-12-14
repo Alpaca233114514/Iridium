@@ -28,7 +28,7 @@ import androidx.compose.ui.geometry.Size
 fun Weeks(life: Life, book: Book, save: (Book) -> Unit) {
     val total = book.profile.weeks
     var selected by rememberSaveable { mutableIntStateOf(life.week.coerceIn(0,total-1)) }
-    var editor by remember { mutableStateOf<Entry?>(null) }
+    var editor by rememberSaveable { mutableStateOf<Entry?>(null) }
     editor?.let { EditEntry(it,life.today,book,save) { editor=null } }
     if (editor != null) return
     val records = remember(book) { book.entries.groupBy { book.profile.weekOf(it.day) } }
@@ -77,7 +77,7 @@ fun Weeks(life: Life, book: Book, save: (Book) -> Unit) {
 
 @Composable
 fun Moments(life: Life, book: Book, save: (Book) -> Unit) {
-    var editor by remember { mutableStateOf<Entry?>(null) }
+    var editor by rememberSaveable { mutableStateOf<Entry?>(null) }
     editor?.let { EditEntry(it,life.today,book,save) { editor=null } }
     if (editor != null) return
     val sorted = remember(book,life.today) {

@@ -1,4 +1,5 @@
 <resources>
+    <string name="open_iridium">打开铱</string>
     <string name="widget_age">辉光年龄</string>
     <string name="widget_progress">人生进度</string>
     <string name="widget_elapsed">生命时钟</string>

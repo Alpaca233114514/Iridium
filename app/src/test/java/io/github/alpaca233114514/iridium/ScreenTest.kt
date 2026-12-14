@@ -90,6 +90,37 @@ class ScreenTest {
         ui.onNodeWithText("生 日 快 乐").assertDoesNotExist()
     }
 
+    @Test fun firstRunAndBirthdayWithoutRestart() {
+        ui.runOnIdle { ui.activity.clock = Clock.fixed(midnight.minusSeconds(1),zone) }
+        ui.onNodeWithText("选择日期").performClick()
+        ui.runOnIdle {
+            val picker = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.DatePickerDialog
+            picker.updateDate(2006,11,15)
+            picker.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        }
+        ui.onNodeWithText("2006-12-15").assertExists()
+        ui.onNodeWithText("开始计时").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("19.99999 年").assertExists()
+        ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        ui.activityRule.scenario.onActivity { it.clock = Clock.fixed(midnight,zone) }
+        ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        ui.onNodeWithText("生 日 快 乐").assertIsDisplayed()
+        ui.mainClock.advanceTimeBy(6500)
+        ui.onNodeWithContentDescription("20.00000 年").assertExists()
+    }
+
+    @Test fun unfinishedLetterSurvivesBirthday() {
+        open(midnight.minusSeconds(2))
+        ui.onNodeWithContentDescription("菜单").performClick()
+        ui.onNodeWithText("纪念日与胶囊").performClick()
+        ui.onNodeWithText("时间胶囊").performClick()
+        ui.onNodeWithText("标题").performTextInput("保存草稿")
+        time(midnight)
+        ui.onNodeWithText("生 日 快 乐").assertIsDisplayed()
+        ui.mainClock.advanceTimeBy(6500)
+        ui.onNodeWithText("保存草稿").assertExists()
+    }
+
     @Test fun backgroundDuringBirthday() {
         open(midnight.plusSeconds(3600))
         ui.onNodeWithText("生 日 快 乐").assertIsDisplayed()
@@ -99,6 +130,24 @@ class ScreenTest {
         ui.onNodeWithText("生 日 快 乐").assertIsDisplayed()
         ui.mainClock.advanceTimeBy(6200)
         ui.onNodeWithText("你生活了").assertIsDisplayed()
+    }
+
+    @Test fun largeTextAndScaleSwitch() {
+        val instant = midnight.plusSeconds(86400)
+        ui.runOnIdle {
+            Journal(ui.activity).save(Book(Profile(birth,zone)))
+            ui.activity.setContent {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density,1.8f)
+                ) { Iridium(Clock.fixed(instant,zone)) }
+            }
+        }
+        ui.onNodeWithText("你生活了").assertIsDisplayed().performClick()
+        ui.onNodeWithText("出生至今",substring=true).performClick()
+        ui.onNodeWithText("累计小时",substring=true).performClick()
+        ui.onNodeWithText("累计秒数",substring=true).assertIsDisplayed()
+        ui.onNodeWithText(digits(Life(Profile(birth,zone),instant).elapsed)).assertIsDisplayed()
     }
 
     @Test @Config(qualifiers="zh-rCN-w320dp-h568dp-mdpi")

@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.*
+import androidx.core.graphics.createBitmap
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -52,7 +53,7 @@ open class DialWidget(private val mode: Int) : AppWidgetProvider() {
 
     fun render(life: Life?): Bitmap {
         val h = when (mode) { 0 -> 220; 3 -> 600; else -> 134 }
-        val bitmap = Bitmap.createBitmap(600,h,Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(600,h)
         val c = Canvas(bitmap)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(224,237,249)
