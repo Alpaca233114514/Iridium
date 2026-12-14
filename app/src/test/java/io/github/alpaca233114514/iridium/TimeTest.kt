@@ -58,6 +58,22 @@ class TimeTest {
         assertEquals(Span(0,1,0,0,0,0), life("2025-01-31T12:00", "2025-02-28T12:00").exact)
     }
 
+    @Test fun decimalNeverRollsOverBeforeMidnight() {
+        for (year in 1905..2100) {
+            for (date in listOf("1904-02-29", "1904-01-01", "1904-12-15")) {
+                val p = Profile(LocalDate.parse(date).atTime(16, 30), zone)
+                val boundary = p.date.withYear(year).atStartOfDay(zone).toInstant()
+                val before = Life(p, boundary.minusMillis(1))
+                val after = Life(p, boundary)
+                assertEquals("99999", before.decimals)
+                assertEquals("00000", after.decimals)
+                assertEquals(before.age + 1, after.age)
+                assertTrue(after.birthday)
+                assertFalse(before.birthday)
+            }
+        }
+    }
+
     @Test fun ignitionTransitions() {
         for (age in listOf(1, 10, 20, 100, 150)) {
             assertEquals(Glow(age-1, 1f), ignition(age, 0f))

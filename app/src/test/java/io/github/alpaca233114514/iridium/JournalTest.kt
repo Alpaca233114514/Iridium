@@ -47,6 +47,21 @@ class JournalTest {
         assertEquals(Book(profile,listOf(date)), journal.read())
     }
 
+    @Test fun widgetsAndLauncherIcon() {
+        val life = Life(profile,now)
+        val icon = context.getDrawable(R.mipmap.ic_launcher)!!
+        val bitmap = Bitmap.createBitmap(320,320,Bitmap.Config.ARGB_8888)
+        icon.setBounds(0,0,320,320)
+        icon.draw(Canvas(bitmap))
+        java.io.File("build/icon.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
+        for ((i,widget) in listOf(AgeWidget(),ProgressWidget(),ElapsedWidget(),CalendarWidget()).withIndex()) {
+            val empty = widget.render(null)
+            val face = widget.render(life)
+            assertFalse(face.sameAs(empty))
+            java.io.File("build/widget$i.png").outputStream().use { face.compress(Bitmap.CompressFormat.PNG,100,it) }
+        }
+    }
+
     @Test fun renderCathodes() {
         val bitmap = Bitmap.createBitmap(1100, 360, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)

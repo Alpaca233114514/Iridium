@@ -51,6 +51,14 @@ class Life(val profile: Profile, val now: Instant) {
     val age = (today.year - profile.date.year - if (today < anniversary) 1 else 0).coerceAtLeast(0)
     val birthday = age > 0 && today == anniversary
     val next = profile.date.plusYears(age + 1L)
+    // 以相邻生日零点为边界，截断小数以免提前进位。 Truncate between civil birthdays.
+    val fractionOfYear: Double get() {
+        val start = if (age == 0) profile.start else profile.date.plusYears(age.toLong()).atStartOfDay(profile.zone).toInstant()
+        val end = next.atStartOfDay(profile.zone).toInstant()
+        return (Duration.between(start, now).toMillis().toDouble() /
+            Duration.between(start, end).toMillis()).coerceIn(0.0, .999999999)
+    }
+    val decimals get() = (fractionOfYear * 100000).toInt().toString().padStart(5, '0')
     val birthdayKey = "${profile.date}/$age"
     val elapsed = Duration.between(profile.start, now).seconds.coerceAtLeast(0)
     val remaining = Duration.between(now, profile.end).seconds.coerceAtLeast(0)

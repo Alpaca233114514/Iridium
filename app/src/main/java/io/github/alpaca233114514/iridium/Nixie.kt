@@ -50,13 +50,26 @@ object Nixie {
         }
     }
 
-    fun draw(canvas: Canvas, width: Float, height: Float, glow: Glow) {
-        val digits = two(glow.number)
-        val scale = minOf(width / (digits.length * 100f), height / 164f)
+    fun draw(canvas: Canvas, width: Float, height: Float, glow: Glow, decimals: String? = null) {
+        val digits = two(glow.number) + if (decimals == null) "" else ".$decimals"
+        val units = digits.length * 100f - if (decimals == null) 0f else 60f
+        val scale = minOf(width / units, height / 164f)
         canvas.save()
-        canvas.translate((width - scale * digits.length * 100f) / 2, (height - 164 * scale) / 2)
+        canvas.translate((width - scale * units) / 2, (height - 164 * scale) / 2)
         canvas.scale(scale, scale)
         for (digit in digits) {
+            if (digit == '.') {
+                val p = Paint(Paint.ANTI_ALIAS_FLAG)
+                p.shader = RadialGradient(20f,105f,25f,0xFFFFAD28.toInt(),0x00FF6600,Shader.TileMode.CLAMP)
+                p.alpha = (255 * glow.power).roundToInt()
+                canvas.drawCircle(20f,105f,25f,p)
+                p.shader = null
+                p.color = 0xFFFFE9A5.toInt()
+                p.alpha = (255 * glow.power).roundToInt()
+                canvas.drawCircle(20f,105f,7f,p)
+                canvas.translate(40f,0f)
+                continue
+            }
             tube(canvas, digit.digitToInt(), glow.power)
             canvas.translate(100f, 0f)
         }
@@ -94,16 +107,16 @@ object Nixie {
         }
         for (wire in wires) stroke(wire, 0x324C4642, 1.2f)
         p.style = Paint.Style.FILL
-        p.shader = RadialGradient(50f, 73f, 69f, 0x65ff5009, 0x00ff3900, Shader.TileMode.CLAMP)
+        p.shader = RadialGradient(50f, 73f, 69f, 0x55ff8409, 0x00ff3900, Shader.TileMode.CLAMP)
         p.alpha = (255 * power).roundToInt()
         c.drawRect(0f,0f,100f,140f,p)
         val cathode = wires[digit]
         stroke(cathode, 0x0FFF3300, 26f, power)
         stroke(cathode, 0x24FF3300, 17f, power)
         stroke(cathode, 0x4AFF4400, 10f, power)
-        stroke(cathode, 0x9AFF5500, 6f, power)
-        stroke(cathode, 0xFFFF8726, 3.6f, power)
-        stroke(cathode, 0xFFFFE4A6, 1.7f, power)
+        stroke(cathode, 0xA0FF7600, 6f, power)
+        stroke(cathode, 0xFFFFA820, 3.6f, power)
+        stroke(cathode, 0xFFFFEDA8, 2.1f, power)
         stroke(mesh, 0x50434443, .52f)
         p.style = Paint.Style.FILL
         p.color = Color.WHITE
